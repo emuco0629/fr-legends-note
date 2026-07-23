@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRレジェンドノート — 愛車を晒す場所</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --asphalt:#0E1015;
+  --night:#171B23;
+  --line:#282E39;
+  --sodium:#FFA23A;
+  --taillight:#E23A2E;
+  --paper:#EDEBE4;
+  --steel:#818A99;
+  --jp:'Zen Kaku Gothic New',system-ui,sans-serif;
+  --en:'Barlow Condensed',sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:var(--asphalt);
+  color:var(--paper);
+  font-family:var(--jp);
+  font-size:15px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* --- 街灯の光。ページ全体の空気を決める要素 --- */
+body::before{
+  content:'';
+  position:fixed;
+  top:-30vh; left:50%;
+  width:120vw; height:80vh;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse at center, rgba(255,162,58,.16), transparent 62%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* ---------- ヘッダー ---------- */
+header{padding:64px 0 40px;text-align:center}
+
+.eyebrow{
+  font-family:var(--en);
+  font-size:13px;
+  letter-spacing:.34em;
+  text-transform:uppercase;
+  color:var(--sodium);
+}
+
+h1{
+  font-weight:900;
+  font-size:clamp(34px,7vw,58px);
+  letter-spacing:.02em;
+  line-height:1.15;
+  margin:6px 0 14px;
+}
+
+.tagline{color:var(--steel);font-size:14px}
+
+/* --- ガードレールの帯。区切りの署名 --- */
+.guardrail{
+  height:9px;
+  margin:34px 0 0;
+  background:repeating-linear-gradient(115deg,
+    var(--sodium) 0 16px,
+    var(--asphalt) 16px 32px);
+  opacity:.55;
+}
+
+/* ---------- 認証パネル ---------- */
+.panel{
+  background:var(--night);
+  border:1px solid var(--line);
+  padding:24px;
+  margin:32px 0;
+}
+
+.panel h2{
+  font-size:17px;
+  font-weight:900;
+  margin-bottom:4px;
+}
+
+.panel .hint{color:var(--steel);font-size:13px;margin-bottom:18px}
+
+label{
+  display:block;
+  font-family:var(--en);
+  font-size:13px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--steel);
+  margin-bottom:6px;
+}
+
+input[type=text],input[type=email],input[type=password],textarea{
+  width:100%;
+  background:var(--asphalt);
+  border:1px solid var(--line);
+  color:var(--paper);
+  font-family:var(--jp);
+  font-size:15px;
+  padding:11px 13px;
+}
+input:focus,textarea:focus{outline:2px solid var(--sodium);outline-offset:1px}
+textarea{resize:vertical;min-height:84px}
+
+.field{margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>.field{flex:1;min-width:200px}
+
+input[type=file]{
+  width:100%;
+  font-family:var(--jp);
+  font-size:13px;
+  color:var(--steel);
+}
+input[type=file]::file-selector-button{
+  background:var(--line);
+  border:0;
+  color:var(--paper);
+  font-family:var(--jp);
+  padding:8px 14px;
+  margin-right:12px;
+  cursor:pointer;
+}
+
+button{
+  font-family:var(--jp);
+  font-weight:700;
+  font-size:15px;
+  padding:11px 22px;
+  border:0;
+  cursor:pointer;
+  background:var(--sodium);
+  color:#14161C;
+}
+button:hover{background:#FFB65E}
+button:disabled{opacity:.45;cursor:default}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}
+button.ghost:hover{border-color:var(--sodium);background:transparent}
+
+.msg{font-size:13px;margin-top:12px;min-height:20px}
+.msg.err{color:var(--taillight)}
+.msg.ok{color:var(--sodium)}
+
+/* ---------- ログイン中バー ---------- */
+.userbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  border:1px solid var(--line);
+  padding:12px 16px;
+  margin:32px 0 0;
+  font-size:13px;
+  color:var(--steel);
+}
+
+/* ---------- 一覧 ---------- */
+.section-head{
+  display:flex;align-items:baseline;gap:14px;
+  margin:52px 0 20px;
+}
+.section-head h2{font-size:20px;font-weight:900}
+.count{font-family:var(--en);font-size:14px;letter-spacing:.2em;color:var(--sodium)}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(288px,1fr));
+  gap:20px;
+  padding-bottom:80px;
+}
+
+.card{
+  background:var(--night);
+  border:1px solid var(--line);
+  display:flex;flex-direction:column;
+  transition:border-color .18s;
+}
+.card:hover{border-color:#3C4453}
+
+.card img{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  display:block;
+  background:var(--asphalt);
+}
+
+.card-body{padding:16px;flex:1;display:flex;flex-direction:column}
+.card-body h3{font-size:17px;font-weight:900;line-height:1.35}
+.card-body p{color:var(--steel);font-size:14px;margin-top:8px;white-space:pre-wrap;flex:1}
+
+.stamp{
+  font-family:var(--en);
+  font-size:12px;
+  letter-spacing:.2em;
+  color:#5C6472;
+  margin-top:14px;
+}
+
+.card-actions{display:flex;gap:8px;margin-top:12px}
+
+.card button{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--steel);
+  font-size:12px;
+  padding:6px 12px;
+}
+.card button:hover{border-color:var(--taillight);color:var(--taillight);background:transparent}
+.card button:disabled{border-color:var(--line);color:#4A5160}
+
+/* --- 投稿ルール --- */
+.rules{
+  border-left:3px solid var(--sodium);
+  background:rgba(255,162,58,.05);
+  padding:14px 16px;
+  margin-bottom:20px;
+  font-size:13px;
+  color:var(--steel);
+}
+.rules strong{color:var(--paper);font-size:13px;display:block;margin-bottom:6px}
+.rules ul{list-style:none}
+.rules li{padding-left:14px;position:relative;margin-top:3px}
+.rules li::before{content:'—';position:absolute;left:0;color:var(--sodium)}
+
+.empty{
+  grid-column:1/-1;
+  border:1px dashed var(--line);
+  padding:56px 24px;
+  text-align:center;
+  color:var(--steel);
+}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:26px 0 44px;
+  font-size:12px;
+  color:#5C6472;
+  text-align:center;
+}
+
+.hidden{display:none}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Fan Site / Unofficial</div>
+  <h1>FRレジェンドノート</h1>
+  <p class="tagline">組んだ車を置いていく場所。仕様も晒していってください。</p>
+  <div class="guardrail"></div>
+</header>
+
+<!-- ログイン前 -->
+<section id="authPanel" class="panel">
+  <h2>ログイン</h2>
+  <p class="hint">初めての人はメールアドレスとパスワードを入れて「新規登録」を押してください。</p>
+  <div class="row">
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password">
+    </div>
+  </div>
+  <div class="row">
+    <button id="signInBtn">ログイン</button>
+    <button id="signUpBtn" class="ghost">新規登録</button>
+  </div>
+  <p class="msg" id="authMsg"></p>
+</section>
+
+<!-- ログイン後 -->
+<div id="userBar" class="userbar hidden">
+  <span id="userEmail"></span>
+  <button class="ghost" id="signOutBtn">ログアウト</button>
+</div>
+
+<section id="postPanel" class="panel hidden">
+  <h2>愛車を投稿する</h2>
+  <p class="hint">写真は自動で軽くしてからアップロードします。そのまま選んで大丈夫です。</p>
+
+  <div class="rules">
+    <strong>投稿する前に</strong>
+    <ul>
+      <li>載せていいのはゲームの画面だけです。自分や友達の写真は載せないでください</li>
+      <li>本名、学校名、住所、電話番号、LINE ID は書かないでください</li>
+      <li>人を傷つける言葉、他人の車をけなす投稿は消されます</li>
+      <li>ルールを守れない人は投稿できなくなります</li>
+    </ul>
+  </div>
+
+  <div class="field">
+    <label for="carName">車種・車名</label>
+    <input type="text" id="carName" maxlength="40" placeholder="AE86 トレノ">
+  </div>
+  <div class="field">
+    <label for="description">仕様・こだわり</label>
+    <textarea id="description" maxlength="400" placeholder="足回り、リバリー、セッティングなど"></textarea>
+  </div>
+  <div class="field">
+    <label for="imageFile">写真</label>
+    <input type="file" id="imageFile" accept="image/*">
+  </div>
+  <button id="postBtn">投稿する</button>
+  <p class="msg" id="postMsg"></p>
+</section>
+
+<div class="section-head">
+  <h2>みんなの車</h2>
+  <span class="count" id="count"></span>
+</div>
+
+<div class="grid" id="grid">
+  <div class="empty">読み込み中</div>
+</div>
+
+<footer>
+  FRレジェンドノートは有志による非公式ファンサイトです。FR LEGENDS の権利は開発元に帰属します。
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ============================================================
+// ここを自分のプロジェクトの値に書き換えてください
+// Supabase ダッシュボード → Settings → API
+// ============================================================
+    const SUPABASE_URL = 'https://zqhjzyylbawrcmmcakrd.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_iWd9b4PUMvG-dFMg0O_k2Q_sc6YdVOW';
+// ============================================================
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const BUCKET = 'car-images';
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+
+/* ---------- 画像を縮小して WebP に変換 ---------- */
+async function shrinkImage(file, maxSide = 1400) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise(resolve =>
+    canvas.toBlob(blob => resolve(blob), 'image/webp', 0.82)
+  );
+}
+
+/* ---------- ログイン状態の反映 ---------- */
+function applySession(session) {
+  currentUser = session?.user ?? null;
+  const inside = Boolean(currentUser);
+  $('authPanel').classList.toggle('hidden', inside);
+  $('userBar').classList.toggle('hidden', !inside);
+  $('postPanel').classList.toggle('hidden', !inside);
+  if (inside) $('userEmail').textContent = currentUser.email;
+  loadCars();
+}
+
+db.auth.getSession().then(({ data }) => applySession(data.session));
+db.auth.onAuthStateChange((_event, session) => applySession(session));
+
+/* ---------- 新規登録・ログイン ---------- */
+$('signUpBtn').onclick = async () => {
+  const msg = $('authMsg');
+  msg.className = 'msg';
+  msg.textContent = '登録中';
+  const { error } = await db.auth.signUp({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+  if (error) {
+    msg.className = 'msg err';
+    msg.textContent = '登録できません: ' + error.message;
+  } else {
+    msg.className = 'msg ok';
+    msg.textContent = '登録しました';
+  }
+};
+
+$('signInBtn').onclick = async () => {
+  const msg = $('authMsg');
+  msg.className = 'msg';
+  msg.textContent = 'ログイン中';
+  const { error } = await db.auth.signInWithPassword({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+  if (error) {
+    msg.className = 'msg err';
+    msg.textContent = 'メールアドレスかパスワードが違います';
+  } else {
+    msg.textContent = '';
+  }
+};
+
+$('signOutBtn').onclick = () => db.auth.signOut();
+
+/* ---------- 投稿 ---------- */
+$('postBtn').onclick = async () => {
+  const msg = $('postMsg');
+  const name = $('carName').value.trim();
+  const file = $('imageFile').files[0];
+
+  msg.className = 'msg';
+  if (!name) { msg.className = 'msg err'; msg.textContent = '車種・車名を入れてください'; return; }
+  if (!file) { msg.className = 'msg err'; msg.textContent = '写真を選んでください'; return; }
+
+  $('postBtn').disabled = true;
+  msg.textContent = '写真を準備しています';
+
+  try {
+    const blob = await shrinkImage(file);
+    const path = `${currentUser.id}/${crypto.randomUUID()}.webp`;
+
+    msg.textContent = 'アップロード中';
+    const up = await db.storage.from(BUCKET).upload(path, blob, { contentType: 'image/webp' });
+    if (up.error) throw up.error;
+
+    const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
+
+    const ins = await db.from('cars').insert({
+      user_id: currentUser.id,
+      car_name: name,
+      description: $('description').value.trim() || null,
+      image_url: pub.publicUrl
+    });
+    if (ins.error) throw ins.error;
+
+    $('carName').value = '';
+    $('description').value = '';
+    $('imageFile').value = '';
+    msg.className = 'msg ok';
+    msg.textContent = '投稿しました';
+    loadCars();
+  } catch (err) {
+    msg.className = 'msg err';
+    msg.textContent = '投稿できません: ' + err.message;
+  } finally {
+    $('postBtn').disabled = false;
+  }
+};
+
+/* ---------- 通報 ---------- */
+const REASONS = [
+  '個人情報が書かれている',
+  'ゲームと関係のない写真',
+  '暴言・人を傷つける内容',
+  '広告・スパム',
+  'その他'
+];
+
+async function reportCar(car, btn) {
+  const list = REASONS.map((r, i) => `${i + 1}. ${r}`).join('\n');
+  const input = prompt(`「${car.car_name}」を通報します。\n理由の番号を入れてください。\n\n${list}`);
+  if (input === null) return;
+
+  const reason = REASONS[Number(input) - 1];
+  if (!reason) { alert('1〜' + REASONS.length + ' の番号を入れてください'); return; }
+
+  btn.disabled = true;
+  const { error } = await db.from('reports').insert({
+    car_id: car.id,
+    reporter_id: currentUser.id,
+    reason
+  });
+
+  if (error) {
+    btn.disabled = false;
+    alert(error.code === '23505'
+      ? 'この投稿はすでに通報しています'
+      : '通報できませんでした: ' + error.message);
+    return;
+  }
+
+  btn.textContent = '通報しました';
+  alert('通報を受け付けました。確認して対応します。');
+  loadCars();
+}
+
+/* ---------- 一覧 ---------- */
+async function loadCars() {
+  const grid = $('grid');
+  const { data, error } = await db
+    .from('cars')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    grid.innerHTML = '<div class="empty">読み込めませんでした。' + error.message + '</div>';
+    return;
+  }
+
+  $('count').textContent = data.length ? String(data.length).padStart(3, '0') : '';
+
+  if (!data.length) {
+    grid.innerHTML = '<div class="empty">まだ1台もありません。最初の1台を投稿してください。</div>';
+    return;
+  }
+
+  grid.innerHTML = '';
+  for (const car of data) {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const img = document.createElement('img');
+    img.src = car.image_url;
+    img.alt = car.car_name;
+    img.loading = 'lazy';
+    card.appendChild(img);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const h3 = document.createElement('h3');
+    h3.textContent = car.car_name;
+    body.appendChild(h3);
+
+    if (car.description) {
+      const p = document.createElement('p');
+      p.textContent = car.description;
+      body.appendChild(p);
+    }
+
+    const stamp = document.createElement('div');
+    stamp.className = 'stamp';
+    stamp.textContent = new Date(car.created_at)
+      .toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    body.appendChild(stamp);
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    if (currentUser && currentUser.id === car.user_id) {
+      const del = document.createElement('button');
+      del.textContent = '削除';
+      del.onclick = async () => {
+        if (!confirm(`「${car.car_name}」を削除しますか`)) return;
+        await db.from('cars').delete().eq('id', car.id);
+        loadCars();
+      };
+      actions.appendChild(del);
+    } else if (currentUser) {
+      const rep = document.createElement('button');
+      rep.textContent = '通報';
+      rep.onclick = () => reportCar(car, rep);
+      actions.appendChild(rep);
+    }
+
+    if (actions.children.length) body.appendChild(actions);
+
+    card.appendChild(body);
+    grid.appendChild(card);
+  }
+}
+</script>
+</body>
+</html>
